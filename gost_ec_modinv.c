@@ -222,7 +222,7 @@ static void carry(int64_t *x, int n)
 /* x in (-m, 2m) to [0, m) */
 static void normalize(int64_t *x, const gost_modinv_ctx *c)
 {
-    int64_t y[GOST_MODINV_LIMBS], mask;
+    int64_t y[GOST_MODINV_LIMBS] = {0}, mask;
     int i, n = c->n;
 
     mask = gost_value_barrier_i64(x[n - 1] >> 63);
