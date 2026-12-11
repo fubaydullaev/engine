@@ -697,6 +697,19 @@ void gost_key(gost_ctx * c, const byte * k)
     gost_key_impl(c, k);
 }
 
+int gost_key_checked(gost_ctx *c, const byte *k)
+{
+    unsigned char mask[sizeof(c->mask)];
+    int ok = RAND_priv_bytes(mask, sizeof(mask)) == 1;
+
+    if (ok) {
+        memcpy(c->mask, mask, sizeof(mask));
+        gost_key_impl(c, k);
+    }
+    OPENSSL_cleanse(mask, sizeof(mask));
+    return ok;
+}
+
 /* Set 256 bit gost89 key into context without key mask */
 void gost_key_nomask(gost_ctx * c, const byte * k)
 {

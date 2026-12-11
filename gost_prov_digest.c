@@ -163,8 +163,13 @@ MAKE_FUNCTIONS(Gost28147_89_mac_12);
 MAKE_FUNCTIONS(magma_omac_mac);
 MAKE_FUNCTIONS(grasshopper_omac_mac);
 
+extern const OSSL_DISPATCH ozmst285_explicit_digest_functions[];
+extern const OSSL_DISPATCH ozmst285_test_digest_functions[];
+extern const OSSL_DISPATCH ozmst285_alg1_digest_functions[];
+
 /* The OSSL_ALGORITHM for the provider's operation query function */
 const OSSL_ALGORITHM GOST_prov_digests[] = {
+    { "OZMST285-ALG1-256-EXPLICIT", NULL, ozmst285_alg1_digest_functions },
     /*
      * Described in RFC 6986, first name from
      * https://www.ietf.org/archive/id/draft-deremin-rfc4491-bis-06.txt
@@ -198,7 +203,12 @@ const OSSL_ALGORITHM GOST_prov_digests[] = {
       magma_omac_mac_functions, "magma mac stub for TLS 1.2" },
     { SN_kuznyechik_mac, NULL,
       grasshopper_omac_mac_functions, "kuznyechik mac stub for TLS 1.2" },
-    { NULL, NULL, NULL }
+    { "OZMST285-ALG2-TEST:1.2.860.3.15.2.3.2.1.0", NULL,
+      ozmst285_test_digest_functions, "O'zMSt 285 algorithm 2 test parameters" },
+    { "OZMST285-ALG2-EXPLICIT", NULL,
+      ozmst285_explicit_digest_functions,
+      "O'zMSt 285 algorithm 2 caller-supplied substitution table" },
+    { NULL , NULL, NULL }
 };
 
 static GOST_digest *digests[] = {

@@ -85,6 +85,8 @@ void magmacrypt(gost_ctx * c, const byte * in, byte * out);
 void magmadecrypt(gost_ctx * c, const byte * in, byte * out);
 /* Set key into context */
 void gost_key(gost_ctx * c, const byte * k);
+/* Install a masked key only when random mask generation succeeds. */
+int gost_key_checked(gost_ctx *c, const byte *k);
 /* Set key into context without key mask */
 void gost_key_nomask(gost_ctx * c, const byte * k);
 /* Set key into context */

@@ -2,13 +2,19 @@ set(GOST_PROV_SOURCE_FILES
         gost_prov.c
         gost_prov.h
         gost_prov_cipher.c
+        ozmst_prov_cipher.c
         gost_prov_digest.c
+        ozmst_prov_digest.c
+        ozmst_prov_digest_alg1.c
+        ozmst285_alg1.c
         gost_prov_mac.c
+        ozmst_prov_mac.c
         gost_prov_keymgmt.c
         gost_prov_keymgmt_mac.c
         gost_prov_signature_mac.c
         gost_prov_encoder.c
         gost_prov_signature.c
+        ozmst_prov_signature.c
         gost_prov_decoder.c
         gost_prov_keyexch.c
         gost_prov_asym_cipher.c

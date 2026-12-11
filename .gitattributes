@@ -1,0 +1,22 @@
+
+# Stable checksum for the independent signature corpus.
+test/ozmst286-alg1.vec text eol=lf
+
+test/ozmst286-domain-entropy-1024-256.vec text eol=lf
+
+test/ozmst286-domain-entropy-256-255.vec text eol=lf
+test/ozmst285-r-source.vec text eol=lf
+
+test/ozmst285-128-kernel.vec text eol=lf
+
+test/ozmst285-functional-keys.vec text eol=lf
+
+test/ozmst285-checked-digest.vec text eol=lf
+
+/test/ozmst286-domain-admissibility.vec text eol=lf
+
+/test/ozmst286-domain-admissibility.json text eol=lf
+
+/test/generate_ozmst286_domain_admissibility.py text eol=lf
+
+/test/check_ozmst286_domains.py text eol=lf

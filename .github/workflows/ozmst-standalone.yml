@@ -1,0 +1,98 @@
+name: Ozmst standalone provider
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ozmst*', 'test_ozmst*', 'test/ozmst*', 'CMakeLists.txt', 'cmake/**', 'ci/ozmst/**', '.github/workflows/ozmst-standalone.yml']
+  pull_request:
+    paths: ['ozmst*', 'test_ozmst*', 'test/ozmst*', 'CMakeLists.txt', 'cmake/**', 'ci/ozmst/**', '.github/workflows/ozmst-standalone.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        openssl:
+          - {version: '3.5.9', commit: '45e844fa2a14ec92d146bd8f5778ac130b6625fb'}
+          - {version: '3.6.0', commit: '7b371d80d959ec9ab4139d09d78e83c090de9779'}
+    name: Linux / ${{ matrix.cc }} / OpenSSL ${{ matrix.openssl.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: provider
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: openssl/openssl
+          ref: ${{ matrix.openssl.commit }}
+          path: openssl-source
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+      - name: Build private OpenSSL dependency
+        working-directory: openssl-source
+        env:
+          CC: ${{ matrix.cc }}
+        run: |
+          ./Configure --prefix="$RUNNER_TEMP/openssl" --libdir=lib shared no-tests no-makedepend
+          make -j2 build_libs build_programs
+          make install_sw
+      - name: Check harness failures
+        run: python -m unittest discover -s provider/ci/ozmst -p test_harness.py -v
+      - name: Build and test standalone provider
+        run: python provider/ci/ozmst/run.py --openssl-root "$RUNNER_TEMP/openssl" --output "$RUNNER_TEMP/ozmst-provider" --compiler ${{ matrix.cc }}
+      - name: Retain execution evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ozmst-linux-${{ matrix.cc }}-${{ matrix.openssl.version }}
+          path: |
+            ${{ runner.temp }}/ozmst-provider/*.log
+            ${{ runner.temp }}/ozmst-provider/*.xml
+            ${{ runner.temp }}/ozmst-provider/validation.json
+          if-no-files-found: warn
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-python
+      - name: Check harness failures
+        run: python -m unittest discover -s ci/ozmst -p test_harness.py -v
+      - name: Build and test standalone provider
+        run: |
+          openssl_prefix=$(cygpath -m /ucrt64)
+          output_prefix=$(cygpath -m "$RUNNER_TEMP")
+          python ci/ozmst/run.py --openssl-root "$openssl_prefix" --output "$output_prefix/ozmst-provider" --compiler gcc
+      - name: Retain execution evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ozmst-windows-ucrt64
+          path: |
+            ${{ runner.temp }}/ozmst-provider/*.log
+            ${{ runner.temp }}/ozmst-provider/*.xml
+            ${{ runner.temp }}/ozmst-provider/validation.json
+          if-no-files-found: warn

@@ -41,6 +41,7 @@ check_have_engine_api(HAVE_ENGINE_API)
 option(GOST_BUILD_ENGINE        "Build gost engine module"         ${HAVE_ENGINE_API})
 option(GOST_BUILD_STATIC_ENGINE "Build gost engine static library" OFF)
 option(GOST_BUILD_PROVIDER      "Build gost provider module"       ON)
+option(OZMST_BUILD_PROVIDER     "Build standalone O'zMSt provider" OFF)
 
 if((GOST_BUILD_ENGINE OR GOST_BUILD_STATIC_ENGINE) AND NOT HAVE_ENGINE_API)
   message(FATAL_ERROR
@@ -208,11 +209,13 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_DIRECTORY})
 
 # Remove when https://gitlab.kitware.com/cmake/cmake/issues/18525 is addressed
 set(OPENSSL_ENGINES_DIR "" CACHE PATH "OpenSSL Engines Directory")
-if("${OPENSSL_ENGINES_DIR}" STREQUAL "")
+if((GOST_BUILD_ENGINE OR GOST_BUILD_STATIC_ENGINE) AND "${OPENSSL_ENGINES_DIR}" STREQUAL "")
   message(FATAL_ERROR "OPENSSL_ENGINES_DIR is required")
 endif()
 
 set(GOST_89_SOURCE_FILES
+        ozmst270_alg3.c
+        ozmst270_alg3.h
         gost89.c
         gost89.h
         gost89_hw.c
@@ -266,6 +269,8 @@ set(GOST_ERR_SOURCE_FILES
         )
 
 set(GOST_CORE_SOURCE_FILES
+        ozmst286_alg2.c
+        ozmst286_alg2.h
         gost_ameth.c
         gost_pmeth.c
         gost_ctl.c
@@ -371,6 +376,18 @@ if(GOST_BUILD_ENGINE OR GOST_BUILD_STATIC_ENGINE)
 endif()
 if(GOST_BUILD_PROVIDER)
   include(provider)
+endif()
+if(OZMST_BUILD_PROVIDER)
+  add_library(ozmst_prov MODULE
+    ozmst_provider.c ozmst_prov_digest.c ozmst_prov_digest_alg1.c ozmst285_alg1.c ozmst285_alg1_checked.c ozmst285_alg1_key.c
+    ozmst_prov_cipher.c ozmst_prov_cipher_alg1.c ozmst270_alg1.c ozmst_prov_mac.c
+    ozmst_prov_signature.c ozmst_prov_keymgmt_alg2.c ozmst286_alg2.c ozmst_prov_signature_alg1.c ozmst286_alg1.c ozmst286_alg1_generate.c)
+  set_target_properties(ozmst_prov PROPERTIES
+    PREFIX "" OUTPUT_NAME "ozmstprov" SUFFIX ${CMAKE_SHARED_LIBRARY_SUFFIX})
+  target_link_libraries(ozmst_prov PRIVATE OpenSSL::Crypto gosthash gost89)
+  install(TARGETS ozmst_prov
+    LIBRARY DESTINATION ${OPENSSL_MODULES_DIR} COMPONENT OzmstProvider
+    RUNTIME DESTINATION ${OPENSSL_MODULES_DIR} COMPONENT OzmstProvider)
 endif()
 include(tests)
 

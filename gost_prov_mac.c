@@ -334,8 +334,11 @@ MAKE_FUNCTIONS(grasshopper_omac_mac, 16);
 MAKE_FUNCTIONS(grasshopper_ctracpkm_mac, 16);
 MAKE_FUNCTIONS(magma_ctracpkm_mac, 8);
 
+extern const OSSL_DISPATCH ozmst270_mac_functions[];
+
 /* The OSSL_ALGORITHM for the provider's operation query function */
 const OSSL_ALGORITHM GOST_prov_macs[] = {
+    { "OZMST270-ALG3-MAC", NULL, ozmst270_mac_functions },
     { SN_id_Gost28147_89_MAC ":1.2.643.2.2.22", NULL,
       Gost28147_89_mac_functions, "GOST 28147-89 MAC" },
     { SN_gost_mac_12, NULL, Gost28147_89_mac_12_functions },

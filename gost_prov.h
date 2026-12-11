@@ -63,6 +63,7 @@ OSSL_FUNC_keymgmt_match_fn keymgmt_match;
 
 struct provider_ctx_st {
     OSSL_LIB_CTX *libctx;
+    const char *digest_properties;
     const OSSL_CORE_HANDLE *core_handle;
     struct proverr_functions_st *proverr_handle;
 };

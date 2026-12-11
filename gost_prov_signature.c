@@ -521,7 +521,11 @@ static const OSSL_DISPATCH id_signature_functions[] = {
     { 0, NULL }
 };
 
+extern const OSSL_DISPATCH ozmst286_signature_functions[];
+
 const OSSL_ALGORITHM GOST_prov_signature[] = {
+    { "OZMST286-ALG2-TEST-RAW", NULL, ozmst286_signature_functions },
+    { "OZMST286-ALG2-EXPLICIT-RAW", NULL, ozmst286_signature_functions },
     {
         SN_id_GostR3410_2001
         ":" SN_id_GostR3411_94_with_GostR3410_2001

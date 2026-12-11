@@ -538,8 +538,15 @@ MAKE_FUNCTIONS(grasshopper_ctr_acpkm_cipher);
 MAKE_FUNCTIONS(grasshopper_ctr_acpkm_omac_cipher);
 MAKE_FUNCTIONS(grasshopper_mgm_cipher);
 
+extern const OSSL_DISPATCH ozmst270_ecb_functions[];
+extern const OSSL_DISPATCH ozmst270_gamma_functions[];
+extern const OSSL_DISPATCH ozmst270_cfb_functions[];
+
 /* The OSSL_ALGORITHM for the provider's operation query function */
 const OSSL_ALGORITHM GOST_prov_ciphers[] = {
+    { "OZMST270-ALG3-ECB", NULL, ozmst270_ecb_functions },
+    { "OZMST270-ALG3-GAMMA", NULL, ozmst270_gamma_functions },
+    { "OZMST270-ALG3-CFB", NULL, ozmst270_cfb_functions },
     { SN_id_Gost28147_89 ":gost89:GOST 28147-89:1.2.643.2.2.21", NULL,
       Gost28147_89_cipher_functions },
     { SN_gost89_cnt, NULL, Gost28147_89_cnt_cipher_functions },

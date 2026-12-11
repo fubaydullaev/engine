@@ -796,7 +796,12 @@ MAKE_KEYMGMT_FUNCTIONS(gost2012_512, NID_id_GostR3410_2012_512,
                        keymgmt_gost2012_512_operation_name);
 
 /* The OSSL_ALGORITHM for the provider's operation query function */
+extern const OSSL_DISPATCH ozmst286_keymgmt_functions[];
+extern const OSSL_DISPATCH ozmst286_explicit_keymgmt_functions[];
+
 const OSSL_ALGORITHM GOST_prov_keymgmt[] = {
+    { "OZMST286-ALG2-TEST-RAW", NULL, ozmst286_keymgmt_functions },
+    { "OZMST286-ALG2-EXPLICIT-RAW", NULL, ozmst286_explicit_keymgmt_functions },
     { ALG_NAME_GOST2001, NULL, id_gost2001_keymgmt_functions },
     { ALG_NAME_GOST2001DH, NULL, id_gost2001dh_keymgmt_functions },
     { ALG_NAME_GOST2012_256, NULL, id_gost2012_256_keymgmt_functions },
