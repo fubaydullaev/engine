@@ -309,3 +309,7 @@ if(OZMST_BUILD_PROVIDER)
   add_test(NAME test_ozmst285_alg1_checked_provider COMMAND test_ozmst285_alg1_checked
     ${CMAKE_CURRENT_SOURCE_DIR}/test/ozmst285-checked-digest.vec $<TARGET_FILE_DIR:ozmst_prov>)
 endif()
+
+add_executable(test_ozmst285_alg1_128_framed test_ozmst285_alg1_128_framed.c)
+target_link_libraries(test_ozmst285_alg1_128_framed PRIVATE ozmst285_alg1_128_core)
+add_test(NAME test_ozmst285_alg1_128_framed COMMAND test_ozmst285_alg1_128_framed ${CMAKE_CURRENT_SOURCE_DIR}/test/ozmst285-128-framed.vec)
