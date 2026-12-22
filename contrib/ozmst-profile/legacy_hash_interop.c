@@ -45,7 +45,7 @@ int main(int argc, char **argv)
     long prior_len;
     size_t i, count = 0;
     int status = 1;
-    if (argc != 2 || (file = fopen(argv[1], "r")) == NULL)
+    if ((argc != 2 && argc != 3) || (file = fopen(argv[1], "r")) == NULL)
         goto done;
     provider = OSSL_PROVIDER_load(NULL, provider_name ? provider_name : "gostprov");
     if (provider == NULL || (md = EVP_MD_fetch(NULL, "OZMST285-ALG2-EXPLICIT", NULL)) == NULL)
@@ -89,7 +89,7 @@ int main(int argc, char **argv)
             goto done;
         ++count;
     }
-    if (count == 11) {
+    if (count == (argc == 3 ? (size_t)strtoul(argv[2], NULL, 10) : 11)) {
         printf("OpenSSL EVP: %zu legacy and %zu original-policy cases passed\n",count,count);
         status = 0;
     }
