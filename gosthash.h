@@ -48,5 +48,6 @@ int hash_block(gost_hash_ctx * ctx, const byte * block, size_t length);
  * 32 bytes long) with value of computed hash.
  */
 int finish_hash(gost_hash_ctx * ctx, byte * hashval);
+int finish_hash_ex(gost_hash_ctx *ctx, byte *hashval, int empty_message_block);
 
 #endif

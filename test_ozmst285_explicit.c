@@ -113,6 +113,33 @@ int main(void)
                         alternate, out, 0)
         || memcmp(out, expected, 32) == 0)
         goto done;
+    {
+        unsigned int legacy = 0, bad = 2;
+        static const unsigned char prior_expected[32] = {0x3f, 0x25, 0xbc, 0x1f, 0xbb, 0xce, 0x27, 0xca, 0x10, 0xfb, 0x19, 0x58, 0xf3, 0x19, 0x47, 0x3a, 0xe7, 0xe1, 0x74, 0x82, 0xc3, 0xb5, 0x3e, 0xcf, 0x47, 0xa7, 0xe2, 0xde, 0x8a, 0xab, 0xe4, 0xc8};
+        unsigned char legacy_expected[32] = {0x98,0x1e,0x5f,0x3c,0xa3,0x0c,0x84,0x14,0x87,0x83,0x0f,0x84,0xfb,0x43,0x3e,0x13,0xac,0x11,0x01,0x56,0x9b,0x9c,0x13,0x58,0x4a,0xc4,0x83,0x23,0x4c,0xd6,0x56,0xc0};
+        OSSL_PARAM legacy_params[] = {
+            OSSL_PARAM_octet_string("ozmst-sbox", alternate, sizeof(alternate)),
+            OSSL_PARAM_uint("ozmst-empty-block", &legacy),
+            OSSL_PARAM_END
+        };
+        OSSL_PARAM bad_params[] = {
+            OSSL_PARAM_octet_string("ozmst-sbox", alternate, sizeof(alternate)),
+            OSSL_PARAM_uint("ozmst-empty-block", &bad),
+            OSSL_PARAM_END
+        };
+        if (!digest_message(md, NULL, 0, alternate, out, 0)
+            || memcmp(out, prior_expected, 32) != 0
+            || EVP_MD_CTX_reset(ctx) != 1
+            || EVP_DigestInit_ex2(ctx, md, bad_params) == 1
+            || EVP_DigestInit_ex2(ctx, md, legacy_params) != 1
+            || EVP_DigestUpdate(ctx, NULL, 0) != 1
+            || EVP_MD_CTX_copy_ex(copy, ctx) != 1
+            || EVP_DigestFinal_ex(ctx, out, &out_len) != 1
+            || out_len != 32 || memcmp(out, legacy_expected, 32) != 0
+            || EVP_DigestFinal_ex(copy, copied, &out_len) != 1
+            || memcmp(copied, legacy_expected, 32) != 0)
+            goto done;
+    }
     ok = 1;
 done:
     if (!ok)

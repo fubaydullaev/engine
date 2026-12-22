@@ -330,7 +330,7 @@ int hash_block(gost_hash_ctx * ctx, const byte * block, size_t length)
  * state of hash ctx becomes invalid and cannot be used for further
  * hashing.
  */
-int finish_hash(gost_hash_ctx * ctx, byte * hashval)
+int finish_hash_ex(gost_hash_ctx * ctx, byte * hashval, int empty_message_block)
 {
     byte buf[32];
     byte H[32];
@@ -347,7 +347,7 @@ int finish_hash(gost_hash_ctx * ctx, byte * hashval)
         fin_len += ctx->left;
     }
     memset(buf, 0, 32);
-    if (fin_len == 0)
+    if (fin_len == 0 && empty_message_block)
         hash_step(ctx->cipher_ctx, H, buf);
     bptr = buf;
     fin_len <<= 3;              /* Hash length in BITS!! */
@@ -359,4 +359,9 @@ int finish_hash(gost_hash_ctx * ctx, byte * hashval)
     hash_step(ctx->cipher_ctx, H, S);
     memcpy(hashval, H, 32);
     return 1;
+}
+
+int finish_hash(gost_hash_ctx *ctx, byte *hashval)
+{
+    return finish_hash_ex(ctx, hashval, 1);
 }

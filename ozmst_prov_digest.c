@@ -9,19 +9,24 @@
 #include "gosthash.h"
 
 #define OZMST_SBOX_PARAM "ozmst-sbox"
+#define OZMST_EMPTY_BLOCK_PARAM "ozmst-empty-block"
 
 typedef struct {
     gost_ctx cipher;
     gost_hash_ctx hash;
     unsigned char sbox[128];
     unsigned int has_sbox : 1;
+    unsigned int empty_message_block : 1;
     unsigned int initialized : 1;
 } OZMST_DIGEST_CTX;
 
 static void *newctx(void *provctx)
 {
+    OZMST_DIGEST_CTX *ctx = OPENSSL_zalloc(sizeof(*ctx));
     (void)provctx;
-    return OPENSSL_zalloc(sizeof(OZMST_DIGEST_CTX));
+    if (ctx != NULL)
+        ctx->empty_message_block = 1;
+    return ctx;
 }
 
 static void freectx(void *vctx)
@@ -46,23 +51,30 @@ static void *dupctx(void *vctx)
 static int set_ctx_params(void *vctx, const OSSL_PARAM params[])
 {
     OZMST_DIGEST_CTX *ctx = vctx;
-    const OSSL_PARAM *p;
-    const void *data;
-    size_t len, i;
+    const OSSL_PARAM *p, *empty;
+    const void *data = NULL;
+    size_t len = 0, i;
+    unsigned int empty_block = ctx->empty_message_block;
 
     if (params == NULL)
         return 1;
     p = OSSL_PARAM_locate_const(params, OZMST_SBOX_PARAM);
-    if (p == NULL)
-        return 1;
-    if (ctx->initialized || !OSSL_PARAM_get_octet_string_ptr(p, &data, &len)
-        || data == NULL || len != sizeof(ctx->sbox))
+    empty = OSSL_PARAM_locate_const(params, OZMST_EMPTY_BLOCK_PARAM);
+    if ((p != NULL || empty != NULL) && ctx->initialized)
         return 0;
-    for (i = 0; i < len; ++i)
-        if (((const unsigned char *)data)[i] > 15)
+    if (empty != NULL && (!OSSL_PARAM_get_uint(empty, &empty_block) || empty_block > 1))
+        return 0;
+    if (p != NULL) {
+        if (!OSSL_PARAM_get_octet_string_ptr(p, &data, &len)
+            || data == NULL || len != sizeof(ctx->sbox))
             return 0;
-    memcpy(ctx->sbox, data, len);
-    ctx->has_sbox = 1;
+        for (i = 0; i < len; ++i)
+            if (((const unsigned char *)data)[i] > 15)
+                return 0;
+        memcpy(ctx->sbox, data, len);
+        ctx->has_sbox = 1;
+    }
+    ctx->empty_message_block = empty_block;
     return 1;
 }
 
@@ -70,6 +82,7 @@ static const OSSL_PARAM *settable_ctx_params(void *ctx, void *provctx)
 {
     static const OSSL_PARAM params[] = {
         OSSL_PARAM_octet_string(OZMST_SBOX_PARAM, NULL, 0),
+        OSSL_PARAM_uint(OZMST_EMPTY_BLOCK_PARAM, NULL),
         OSSL_PARAM_END
     };
     (void)ctx;
@@ -128,7 +141,7 @@ static int final(void *vctx, unsigned char *out, size_t *outl, size_t outsize)
         *outl = 32;
         return 1;
     }
-    if (outsize < 32 || !finish_hash(&ctx->hash, out))
+    if (outsize < 32 || !finish_hash_ex(&ctx->hash, out, ctx->empty_message_block))
         return 0;
     *outl = 32;
     ctx->initialized = 0;
